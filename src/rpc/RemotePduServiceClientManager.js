@@ -53,7 +53,7 @@ export class RemotePduServiceClientManager extends RemotePduServiceBaseManager {
         packet.body.dummy = 0;
 
         const pdu_data = jsToPdu_RegisterClientRequestPacket(packet);
-        const raw_data = this._build_binary(REGISTER_RPC_CLIENT, service_name, -1, pdu_data);
+        const raw_data = this._build_binary(this.wire_version, REGISTER_RPC_CLIENT, service_name, -1, pdu_data);
 
         if (this.comm_buffer) {
             this.comm_buffer.register_pending_rpc(service_name, client_name);
@@ -109,6 +109,7 @@ export class RemotePduServiceClientManager extends RemotePduServiceBaseManager {
         
         const client_info = client_id; // In JS, client_id is the response body object
         const raw_data = this._build_binary(
+            this.wire_version,
             PDU_DATA_RPC_REQUEST,
             this.service_name,
             client_info.request_channel_id,
