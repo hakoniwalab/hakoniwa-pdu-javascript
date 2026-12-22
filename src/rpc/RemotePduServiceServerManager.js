@@ -105,6 +105,7 @@ export class RemotePduServiceServerManager extends RemotePduServiceBaseManager {
 
         const pdu_data = jsToPdu_RegisterClientResponsePacket(register_client_res_packet);
         const raw_data = this._build_binary(
+            this.wire_version,
             PDU_DATA_RPC_REPLY,
             service_name,
             client_handle.response_channel_id,
@@ -362,6 +363,7 @@ export class RemotePduServiceServerManager extends RemotePduServiceBaseManager {
     async put_response(client_id, pdu_data) {
         const client_handle = client_id;
         const raw_data = this._build_binary(
+            this.wire_version,
             PDU_DATA_RPC_REPLY,
             this.current_service_name,
             client_handle.response_channel_id,

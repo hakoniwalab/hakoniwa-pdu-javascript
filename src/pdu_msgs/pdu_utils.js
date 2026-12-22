@@ -4,6 +4,38 @@
  */
 
 export const PDU_META_DATA_SIZE = 24;
+export const PduMetaDataState = Object.freeze({
+    INVALID: 0,
+    UNINITIALIZED: 1,
+    VALID: 2,
+});
+
+/** Classify a PDU metadata header without decoding the PDU body. */
+export function classifyPduMetadata(binaryData) {
+    if (binaryData == null) {
+        return PduMetaDataState.INVALID;
+    }
+    const bytes = binaryData instanceof Uint8Array
+        ? binaryData
+        : new Uint8Array(binaryData.buffer ?? binaryData, binaryData.byteOffset ?? 0, binaryData.byteLength);
+    if (bytes.byteLength < PDU_META_DATA_SIZE) {
+        return PduMetaDataState.INVALID;
+    }
+    let allZero = true;
+    for (let index = 0; index < PDU_META_DATA_SIZE; index += 1) {
+        if (bytes[index] !== 0) {
+            allZero = false;
+            break;
+        }
+    }
+    if (allZero) {
+        return PduMetaDataState.UNINITIALIZED;
+    }
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    return view.getUint32(0, true) === 0x12345678 && view.getUint32(4, true) === 1
+        ? PduMetaDataState.VALID
+        : PduMetaDataState.INVALID;
+}
 
 /**
  * Manages a dynamically growing ArrayBuffer.
@@ -135,6 +167,23 @@ export function readBinary(buffer, offset, length) {
  */
 export function writeBinary(dst, offset, src) {
     dst.set(new Uint8Array(src), offset);
+}
+
+/** Assemble a PDU using the registry's aligned fixed size and a padded heap. */
+export function buildPdu(baseAllocator, container, fixedBaseSize) {
+    if (!Number.isInteger(fixedBaseSize) || fixedBaseSize < baseAllocator.size() || fixedBaseSize % 8 !== 0) {
+        throw new RangeError("BaseData exceeds its aligned fixed size");
+    }
+    const alignedHeapSize = Math.ceil(container.heap_allocator.size() / 8) * 8;
+    container.meta.heap_off = PDU_META_DATA_SIZE + fixedBaseSize;
+    container.meta.total_size = container.meta.heap_off + alignedHeapSize;
+
+    const buffer = new ArrayBuffer(container.meta.total_size);
+    const view = new Uint8Array(buffer);
+    writeBinary(view, 0, container.meta.to_bytes());
+    writeBinary(view, container.meta.base_off, baseAllocator.toArray());
+    writeBinary(view, container.meta.heap_off, container.heap_allocator.toArray());
+    return buffer;
 }
 
 /**

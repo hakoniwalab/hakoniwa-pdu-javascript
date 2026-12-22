@@ -51,20 +51,7 @@ export function jsToPdu_JoinResponse(js_obj) {
 
     binary_write_recursive_JoinResponse(0, bw_container, base_allocator, js_obj);
 
-    const base_data_size = base_allocator.size();
-    const heap_data_size = bw_container.heap_allocator.size();
-    
-    bw_container.meta.heap_off = PduUtils.PDU_META_DATA_SIZE + base_data_size;
-    bw_container.meta.total_size = bw_container.meta.heap_off + heap_data_size;
-
-    const final_buffer = new ArrayBuffer(bw_container.meta.total_size);
-    const final_view = new Uint8Array(final_buffer);
-
-    PduUtils.writeBinary(final_view, 0, bw_container.meta.to_bytes());
-    PduUtils.writeBinary(final_view, bw_container.meta.base_off, base_allocator.toArray());
-    PduUtils.writeBinary(final_view, bw_container.meta.heap_off, bw_container.heap_allocator.toArray());
-
-    return final_buffer;
+    return PduUtils.buildPdu(base_allocator, bw_container, 136);
 }
 
 export function binary_write_recursive_JoinResponse(parent_off, bw_container, allocator, js_obj) {
