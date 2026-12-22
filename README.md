@@ -192,6 +192,7 @@ const manager = new PduManager({
 このリポジトリはライブラリなので、主に単体テストと通信テストで動作確認しています。
 
 ```bash
+npm ci
 npm test
 ```
 
@@ -201,6 +202,18 @@ npm test
 - legacy / compact 両形式の互換性
 - `PduManager` の初期化
 - WebSocket を使った送受信
+- PDU固定部・ヒープの8バイトアラインメントとブラウザ用コンバーターの読み込み
+
+### Registry との同期
+
+`src/pdu_msgs` は `hakoniwa-pdu-registry` の `pdu/javascript` にある生成コードのコピーです。現在の同期元は [adb19a722a295fef6167217beaa6b2ec014e1380](https://github.com/hakoniwalab/hakoniwa-pdu-registry/tree/adb19a722a295fef6167217beaa6b2ec014e1380/pdu/javascript) です。
+
+更新時はRegistryの対象コミットにある `pdu/javascript` の内容を `src/pdu_msgs` と同期し、ブラウザのコンバーター登録を再生成してテストします。
+
+```bash
+npm run generate:browser-registry
+npm test
+```
 
 ## API 概要
 

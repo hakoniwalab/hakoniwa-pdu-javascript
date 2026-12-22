@@ -192,6 +192,7 @@ Guidance:
 This repository is a library, so validation is mainly done through unit tests and communication tests.
 
 ```bash
+npm ci
 npm test
 ```
 
@@ -201,6 +202,18 @@ The tests mainly cover:
 - Compatibility between legacy and compact formats
 - `PduManager` initialization
 - WebSocket send/receive behavior
+- 8-byte PDU base/heap alignment and browser converter loading
+
+### Synchronizing the Registry
+
+`src/pdu_msgs` contains the generated `pdu/javascript` tree from `hakoniwa-pdu-registry`. The current source is [adb19a722a295fef6167217beaa6b2ec014e1380](https://github.com/hakoniwalab/hakoniwa-pdu-registry/tree/adb19a722a295fef6167217beaa6b2ec014e1380/pdu/javascript).
+
+To update the generated files, synchronize `src/pdu_msgs` with `pdu/javascript` at the selected Registry commit, regenerate the browser converter registry, and run the tests.
+
+```bash
+npm run generate:browser-registry
+npm test
+```
 
 ## API Overview
 
